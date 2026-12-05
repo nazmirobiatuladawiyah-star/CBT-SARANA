@@ -35,18 +35,15 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create([
+        User::create([
             'name' => $validateData['name'],
             'email' => $validateData['email'],
             'password' => $validateData['password'],
             'role' => 'user',
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('home')
-            ->with('success', 'Akun berhasil dibuat. Selamat datang!');
+        return redirect()->route('login')
+            ->with('success', 'Akun berhasil dibuat. Silakan login.');
     }
 
     /**
@@ -64,8 +61,9 @@ class UserController extends Controller
             'password' => $validateData['password'],
         ];
 
+        //remember = ingat saya
         if (Auth::attempt($data, $request->boolean('remember'))) {
-            $request->session()->regenerate(); 
+            $request->session()->regenerate();//buat id session baru
 
             if (Auth::user()->role === 'admin') {
                 return redirect()->route('admin.dashboard')
@@ -88,8 +86,8 @@ class UserController extends Controller
     {
         Auth::logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->invalidate(); //ngebatalin session biar ga di pake lagi
+        $request->session()->regenerateToken(); //csrf token baru
 
         return redirect()->route('home')
             ->with('success', 'Anda telah logout!');

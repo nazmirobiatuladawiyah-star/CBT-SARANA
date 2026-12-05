@@ -30,7 +30,7 @@
             </div>
         </div>
     </section>
-
+    {{-- produk --}}
     <div class="container pt-4 pb-2">
         <section class="mt-4" id="produk">
             <div class="mb-4">
@@ -67,11 +67,7 @@
                                     <div class="row g-3">
                             @endif
                             <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-                                <button type="button"
-                                    class="w-100 h-100 p-0 border-0 bg-transparent text-start"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#product-description-{{ $product->id }}"
-                                    aria-label="Lihat deskripsi {{ $product->product_name }}">
+                                <a href="{{ route('products.show', $product) }}" class="text-decoration-none text-dark d-block h-100">
                                     <article class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
                                         @if ($product->image)
                                             <img src="{{ asset($product->image) }}"
@@ -99,7 +95,7 @@
                                             </p>
                                         </div>
                                     </article>
-                                </button>
+                                </a>
                             </div>
                             @if ($loop->iteration % 6 === 0 || $loop->last)
                                     </div>
@@ -109,14 +105,11 @@
                     </div>
                 </div>
 
-                @foreach ($products as $product)
-                    <x-product-description :product="$product" :category-name="$product->category?->category_name" />
-                @endforeach
             @endif
         </section>
 
 
-
+        {{-- category --}}
         <section class="mt-5" id="kategori-koperasi">
             <div class="mb-4">
                 <p class="text-primary fw-bold small text-uppercase mb-1">Jelajahi Koperasi</p>

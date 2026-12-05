@@ -18,6 +18,7 @@ class CategoryController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
         ]);
         $search = trim($validatedData['search'] ?? '');
+        //bersihkan spasi
 
         $categoriesQuery = Category::query()
             ->withCount('products')

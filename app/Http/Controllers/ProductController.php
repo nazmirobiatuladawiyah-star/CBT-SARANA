@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Transaction;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -16,22 +20,25 @@ class ProductController extends Controller
      */
     public function index(Request $request): View
     {
+        //admin searching product
         $validatedData = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
         ]);
         $search = trim($validatedData['search'] ?? '');
+        //untuk mengambil kata pencarian dan membersihkan spasi
 
         $productsQuery = Product::query()
             ->with('category')
             ->orderByDesc('id');
 
         if ($search !== '') {
-            $productsQuery->where('product_name', 'like', '%' . $search . '%');
+            $productsQuery->where('product_name', 'like', '%'.$search.'%');
         }
 
         $products = $productsQuery
             ->paginate(10)
             ->withQueryString();
+            //mempertahankan pencarian ketika admin berpindah halaman
 
         return view('admin.products.index', compact('products', 'search'));
     }
@@ -56,9 +63,11 @@ class ProductController extends Controller
         $validatedData = $this->validateProductData($request);
 
         if ($request->hasFile('image')) {
-           // memeriksa apakah admin mengirimkan file gambar
+            // memeriksa apakah admin mengirimkan file gambar
             $imagePath = $request->file('image')->store('products', 'public');
-            $validatedData['image'] = Storage::disk('public')->url($imagePath);
+            /** @var FilesystemAdapter $publicDisk */
+            $publicDisk = Storage::disk('public');
+            $validatedData['image'] = $publicDisk->url($imagePath);
         }
 
         Product::create($validatedData);
@@ -89,7 +98,9 @@ class ProductController extends Controller
 
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('products', 'public');
-            $validatedData['image'] = Storage::disk('public')->url($imagePath);
+            /** @var FilesystemAdapter $publicDisk */
+            $publicDisk = Storage::disk('public');
+            $validatedData['image'] = $publicDisk->url($imagePath);
         } else {
             unset($validatedData['image']);
         }
@@ -116,6 +127,40 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Berhasil menghapus produk.');
+    }
+
+    /**
+     * Menampilkan halaman detail produk.
+     */
+    public function show(Product $product): View
+    {
+        $product->load('category');
+
+        return view('products.show', compact('product'));
+    }
+
+    /**
+     * Membuat transaksi (checkout) lalu arahkan ke halaman pembayaran.
+     */
+    public function purchase(Request $request, Product $product): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:' . $product->stock],
+        ]);
+
+        $quantity = (int) $validated['quantity'];
+
+        $transaction = Transaction::create([
+            'user_id' => Auth::id(),
+            'product_id' => $product->id,
+            'order_id' => 'SRN-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(5)),
+            'quantity' => $quantity,
+            'unit_price' => $product->price,
+            'total_amount' => ((float) $product->price) * $quantity,
+            'payment_status' => 'pending',
+        ]);
+
+        return redirect()->route('transactions.show', $transaction);
     }
 
     /**

@@ -64,6 +64,19 @@ class ServiceController extends Controller
         return redirect()->route('admin.services.index')
             ->with('success', 'Status layanan berhasil diperbarui.');
     }
+    
+    //status layanan jadi dropdown, jadi tidak perlu update status secara terpisah.
+    public function updateStatus(Request $request, Service $service): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(Service::STATUS_OPTIONS[$service->service_name] ?? [])],
+        ]);
+
+        $service->update($validated);
+
+        return redirect()->route('admin.services.index')
+            ->with('success', 'Status layanan berhasil diperbarui.');
+    }
 
     public function destroy(Service $service): RedirectResponse
     {

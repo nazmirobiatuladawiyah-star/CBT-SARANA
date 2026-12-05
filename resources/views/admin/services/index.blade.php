@@ -60,12 +60,28 @@
                     </thead>
                     <tbody>
                         @foreach ($services as $service)
+                            @php
+                                $statusOptions = \App\Models\Service::STATUS_OPTIONS[$service->service_name] ?? [];
+                            @endphp
                             <tr>
                                 <td class="px-4 fw-semibold">{{ $service->service_name }}</td>
                                 <td>
-                                    <span class="badge rounded-pill {{ $service->statusBadgeClass() }} px-3 py-2">
-                                        {{ $service->status }}
-                                    </span>
+                                    <form action="{{ route('admin.services.status', $service) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select
+                                            name="status"
+                                            class="form-select form-select-sm d-inline-block w-auto rounded-pill fw-semibold border-0 {{ $service->statusBadgeClass() }}"
+                                            aria-label="Ubah status {{ $service->service_name }}"
+                                            onchange="this.form.submit()"
+                                        >
+                                            @foreach ($statusOptions as $status)
+                                                <option value="{{ $status }}" @selected($service->status === $status)>
+                                                    {{ $status }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </form>
                                 </td>
                                 <td class="text-end px-4">
                                     <div class="d-inline-flex gap-2">

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Pemasukan - Halaman Admin')
 
@@ -8,9 +8,17 @@
             <p class="text-primary text-uppercase small fw-bold mb-1">Catatan keuangan</p>
             <h1 class="h2 fw-bold mb-0">Pemasukan</h1>
         </div>
-        <a href="{{ route('admin.incomes.create') }}" class="btn btn-primary-custom">
-            <i class="bi bi-plus-lg me-2"></i>Tambah Pemasukan
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.incomes.export', request()->query()) }}"
+                class="btn btn-success rounded-pill position-relative d-inline-flex align-items-center justify-content-center px-2 py-1"
+                style="font-size: .8rem; line-height: 1.2; min-width: 128px;">
+                <i class="bi bi-file-earmark-excel position-absolute start-0 ms-2" aria-hidden="true"></i>
+                <span>Export Excel</span>
+            </a>
+            <a href="{{ route('admin.incomes.create') }}" class="btn btn-primary-custom">
+                <i class="bi bi-plus-lg me-2"></i>Tambah Pemasukan
+            </a>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 mb-4">
@@ -56,26 +64,43 @@
                             <th scope="col" class="px-4">Tanggal</th>
                             <th scope="col">Keterangan</th>
                             <th scope="col">Jumlah</th>
+                            <th scope="col">Status</th>
                             <th scope="col" class="text-end px-4">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($incomes as $income)
+                            @php
+                                $status = $income->status ?? 'Berhasil';
+                                $statusClass = match ($status) {
+                                    'Berhasil' => 'bg-success-subtle text-success-emphasis',
+                                    'Pending' => 'bg-warning-subtle text-warning-emphasis',
+                                    'Gagal' => 'bg-danger-subtle text-danger-emphasis',
+                                    default => 'bg-secondary-subtle text-secondary-emphasis',
+                                };
+                            @endphp
                             <tr>
                                 <td class="px-4 text-nowrap">{{ $income->income_date->format('d/m/Y') }}</td>
                                 <td>{{ $income->description }}</td>
                                 <td class="text-nowrap">Rp {{ number_format((float) $income->amount, 2, ',', '.') }}</td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $statusClass }} px-3 py-2">{{ $status }}</span>
+                                </td>
                                 <td class="text-end px-4">
                                     <div class="d-inline-flex gap-2">
+                                        <a href="{{ route('admin.incomes.receipt', $income) }}"
+                                            class="btn btn-sm btn-outline-danger px-2 py-0">
+                                            Struk PDF
+                                        </a>
                                         <a href="{{ route('admin.incomes.edit', $income) }}"
-                                            class="btn btn-sm btn-outline-primary">
+                                            class="btn btn-sm btn-outline-primary px-2 py-0">
                                             Edit
                                         </a>
                                         <form action="{{ route('admin.incomes.destroy', $income) }}" method="POST"
                                             onsubmit="return confirm('Yakin ingin menghapus catatan pemasukan ini?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-0">Hapus</button>
                                         </form>
                                     </div>
                                 </td>

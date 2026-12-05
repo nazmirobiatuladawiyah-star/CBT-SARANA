@@ -54,9 +54,7 @@
             <div class="row g-4">
                 @foreach ($products as $product)
                     <div class="col-sm-6 col-lg-4">
-                        <button type="button" class="w-100 h-100 p-0 border-0 bg-transparent text-start"
-                            data-bs-toggle="modal" data-bs-target="#product-description-{{ $product->id }}"
-                            aria-label="Lihat deskripsi {{ $product->product_name }}">
+                        <a href="{{ route('products.show', $product) }}" class="text-decoration-none text-dark d-block h-100">
                             <article class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
                                 @if ($product->image)
                                     <img src="{{ asset($product->image) }}" alt="{{ $product->product_name }}"
@@ -82,8 +80,7 @@
                                     </div>
                                 </div>
                             </article>
-                        </button>
-                        <x-product-description :product="$product" :category-name="$category->category_name" />
+                        </a>
                     </div>
                 @endforeach
             </div>

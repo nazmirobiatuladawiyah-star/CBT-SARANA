@@ -18,7 +18,7 @@
                                 <div class="mb-3">
                                     <label for="name" class="form-label fw-semibold">Nama lengkap</label>
                                     <input id="name" name="name" type="text" value="{{ old('name') }}"
-                                        class="form-control auth-input @error('name') is-invalid @enderror"
+                                        class="form-control auth-input @error ('name') is-invalid @enderror"
                                         placeholder="Nama kamu" autocomplete="name" required autofocus>
                                     @error('name')
                                         <div class="invalid-feedback">{{ $message }}</div>

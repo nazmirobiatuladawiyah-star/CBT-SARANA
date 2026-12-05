@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+
 
 /**
  * Mewakili status pengguna yang dapat memiliki sejumlah catatan history.
@@ -19,13 +19,5 @@ class Status extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Mengambil catatan history yang merujuk status ini melalui status_id.
-     */
-    public function histories(): HasMany
-    {
-        return $this->hasMany(History::class);
     }
 }

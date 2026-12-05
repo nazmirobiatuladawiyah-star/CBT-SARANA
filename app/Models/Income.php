@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['income_date', 'description', 'amount'])]
+#[Fillable(['income_date', 'description', 'amount', 'status'])]
 class Income extends Model
 {
     /**

@@ -1,4 +1,4 @@
-@php
+﻿@php
     $isEditing = isset($income);
     $formAction = $isEditing ? route('admin.incomes.update', $income) : route('admin.incomes.store');
 @endphp
@@ -12,7 +12,7 @@
             @endif
 
             <div class="row g-4">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label for="income_date" class="form-label fw-semibold">Tanggal pemasukan</label>
                     <input type="date" name="income_date" id="income_date"
                         value="{{ old('income_date', $isEditing ? $income->income_date->toDateString() : now()->toDateString()) }}"
@@ -22,13 +22,27 @@
                     @enderror
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label for="amount" class="form-label fw-semibold">Jumlah pemasukan (Rp)</label>
                     <input type="number" name="amount" id="amount"
                         value="{{ old('amount', $isEditing ? $income->amount : '') }}" min="0.01"
                         max="9999999999.99" step="0.01" class="form-control @error('amount') is-invalid @enderror"
                         required>
                     @error('amount')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-md-4">
+                    <label for="status" class="form-label fw-semibold">Status</label>
+                    <select name="status" id="status" class="form-select @error('status') is-invalid @enderror" required>
+                        @foreach (['Berhasil', 'Pending', 'Gagal'] as $statusOption)
+                            <option value="{{ $statusOption }}" @selected(old('status', $isEditing ? ($income->status ?? 'Berhasil') : 'Berhasil') === $statusOption)>
+                                {{ $statusOption }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('status')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
