@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['income_date', 'description', 'amount', 'status'])]
+#[Fillable(['transaction_id', 'income_date', 'description', 'amount', 'status'])]
 class Income extends Model
 {
     /**
@@ -17,5 +18,10 @@ class Income extends Model
             'income_date' => 'date',
             'amount' => 'decimal:2',
         ];
+    }
+
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class);
     }
 }

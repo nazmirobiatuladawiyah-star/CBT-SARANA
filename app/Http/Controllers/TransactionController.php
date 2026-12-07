@@ -155,12 +155,15 @@ class TransactionController extends Controller
 
             $product->decrement('stock', $locked->quantity);
 
-            Income::create([
-                'income_date' => now()->toDateString(),
-                'description' => 'Penjualan ' . $product->product_name . ' (' . $locked->quantity . ' pcs) - ' . $locked->order_id,
-                'amount' => $locked->total_amount,
-                'status' => 'Berhasil',
-            ]);
+            Income::firstOrCreate(
+                ['transaction_id' => $locked->id],
+                [
+                    'income_date' => now()->toDateString(),
+                    'description' => 'Penjualan ' . $product->product_name . ' (' . $locked->quantity . ' pcs) - ' . $locked->order_id,
+                    'amount' => $locked->total_amount,
+                    'status' => 'Berhasil',
+                ]
+            );
 
             $locked->update([
                 'payment_status' => 'paid',
